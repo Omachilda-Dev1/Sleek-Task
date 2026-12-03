@@ -1,223 +1,311 @@
-import React, { useState, useEffect } from 'react';
-import { IconX, IconTrash, IconFlag, IconCalendar, IconUser, IconTag, IconAlertCircle } from './Icons';
-import { getAvatarColor } from '../utils/avatar';
-import { formatCardId } from '../utils/id';
-import { isOverdue } from '../utils/date';
-import '../styles/drawer.css';
+import { useState, useEffect, useRef, useMemo, useId } from 'react';
+import { Avatar, PriorityRamp } from './Bits';
+import { toast } from '../utils/toast';
+import { PRIORITIES } from '../constants/colors';
+import { formatTaskNumber, revisionLetter } from '../utils/id';
+import { describeDue, isOverdue, shortDate, timeAgo } from '../utils/date';
+import { IconX, IconTrash, IconStar, IconAlert, IconCalendar } from './Icons';
 
-const FAKE_ACTIVITY = [
-  { user: 'CO', text: 'changed priority to High',    time: '2h ago' },
-  { user: 'AK', text: 'added a comment',             time: '5h ago' },
-  { user: 'MJ', text: 'moved to In Progress',        time: '1d ago' },
-  { user: 'ST', text: 'created this task',           time: '3d ago' },
-];
+const EMPTY = { title: '', description: '', priority: 'medium', dueDate: '', assignee: '', tags: [] };
 
-export default function TaskDrawer({ task, onClose, onUpdate, onDelete }) {
-  const [form, setForm]               = useState({ ...task });
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [tagInput, setTagInput]       = useState('');
+export default function TaskDrawer({ drawer, board, store, me, assignees, onClose }) {
+  const isCreate = drawer.mode === 'create';
+  const task = isCreate ? null : board.tasks[drawer.taskId];
+  const initialColumn = isCreate ? drawer.columnId : store.columnOf[drawer.taskId];
 
-  useEffect(() => { setForm({ ...task }); setConfirmDelete(false); }, [task]);
+  const [form, setForm] = useState(() => (task ? { ...EMPTY, ...task } : { ...EMPTY, assignee: me }));
+  const [columnId, setColumnId] = useState(initialColumn);
+  const [tagDraft, setTagDraft] = useState('');
+  const [confirm, setConfirm] = useState(null); // 'delete' | 'discard'
+  const [error, setError] = useState('');
+  const dialogRef = useRef(null);
+  const titleRef = useRef(null);
+  const panelRef = useRef(null);
+  const dateRef = useRef(null);
+  const ids = useId();
 
+  // Open as a modal: focus is trapped, Escape fires `cancel`, the page is inert.
   useEffect(() => {
-    const handler = (e) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
-  }, [onClose]);
+    const dlg = dialogRef.current;
+    dlg?.showModal();
+    if (isCreate) titleRef.current?.focus();
+    else panelRef.current?.focus();
+    return () => dlg?.close();
+  }, [isCreate]);
 
-  const set = (field, value) => setForm(f => ({ ...f, [field]: value }));
+  // The task was deleted elsewhere (e.g. undo race); close.
+  useEffect(() => { if (!isCreate && !task) onClose(); }, [isCreate, task, onClose]);
 
-  const handleSave = () => {
-    if (!form.title.trim()) return;
-    onUpdate(task.id, form);
+  const dirty = useMemo(() => {
+    const base = task ? { ...EMPTY, ...task } : { ...EMPTY, assignee: me };
+    return columnId !== initialColumn
+      || Object.keys(EMPTY).some(k => JSON.stringify(form[k]) !== JSON.stringify(base[k]));
+  }, [form, columnId, task, initialColumn, me]);
+
+  const history = useMemo(
+    () => (task ? board.activity.filter(e => e.taskId === task.id) : []),
+    [board.activity, task],
+  );
+
+  if (!isCreate && !task) return null;
+
+  const set = (patch) => { setForm(f => ({ ...f, ...patch })); setError(''); };
+
+  const requestClose = () => {
+    if (dirty && confirm !== 'discard') { setConfirm('discard'); return; }
     onClose();
   };
 
-  const addTag = (e) => {
-    if ((e.key === 'Enter' || e.key === ',') && tagInput.trim()) {
-      e.preventDefault();
-      const tag = tagInput.trim().toLowerCase().replace(/,/g, '');
-      if (!form.tags?.includes(tag)) {
-        set('tags', [...(form.tags || []), tag]);
-      }
-      setTagInput('');
+  const save = () => {
+    const title = form.title.trim();
+    if (!title) {
+      setError('Give the task a title.');
+      titleRef.current?.focus();
+      return;
     }
+    const data = { ...form, title, assignee: form.assignee.trim().toUpperCase() };
+    if (isCreate) {
+      const id = store.addTask(columnId, data);
+      toast(`Created in ${board.columns[columnId]?.title}`, { action: { label: 'Undo', onClick: () => store.deleteTask(id) } });
+    } else {
+      store.updateTask(task.id, data);
+      if (columnId !== initialColumn) store.moveTask(task.id, columnId);
+      toast('Changes saved');
+    }
+    onClose();
   };
 
-  const removeTag = (tag) => set('tags', (form.tags || []).filter(t => t !== tag));
+  const addTag = () => {
+    const tag = tagDraft.trim().toLowerCase().replace(/[,\s]+/g, '-').replace(/^-|-$/g, '');
+    if (tag && !form.tags.includes(tag)) set({ tags: [...form.tags, tag] });
+    setTagDraft('');
+  };
 
-  const overdue = isOverdue(form.dueDate);
+  const isDoneCol = !!board.columns[columnId]?.done;
+  const overdue = !isDoneCol && isOverdue(form.dueDate);
+  const number = task ? formatTaskNumber(task.number) : formatTaskNumber(board.nextNumber);
+
+  // Revision letters: A at creation, then one letter per saved edit.
+  let rev = 0;
+  const rows = [...history].reverse().map(e => {
+    const letter = e.type === 'created' ? 'A' : e.type === 'edited' ? revisionLetter(++rev) : '';
+    return { ...e, letter };
+  }).reverse();
 
   return (
-    <>
-      <div className="drawer-overlay" onClick={onClose} />
-      <div className="drawer">
-        <div className="drawer-header">
-          <div className="drawer-header-left">
-            <span className="drawer-task-id">{formatCardId(task.id)}</span>
-            <h2 title={form.title}>{form.title || 'Untitled task'}</h2>
+    <dialog
+      ref={dialogRef}
+      className="drawer"
+      aria-labelledby={`${ids}-heading`}
+      onCancel={(e) => { e.preventDefault(); requestClose(); }}
+      onClick={(e) => { if (e.target === dialogRef.current) requestClose(); }}
+      onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); } }}
+    >
+      <div className="drawer-panel" ref={panelRef} tabIndex={-1}>
+        <header className="drawer-head">
+          <dl className="drawer-tb">
+            <div><dt className="sr-only">ID</dt><dd>{number}</dd></div>
+            <div><dt>Rev</dt><dd>{isCreate ? 'A' : revisionLetter(store.revisions[task.id] || 0)}</dd></div>
+            <div><dt>Created</dt><dd>{task ? shortDate(new Date(task.createdAt).getTime()) : 'Now'}</dd></div>
+          </dl>
+          <h2 id={`${ids}-heading`} className="sr-only">{isCreate ? 'New task' : `Edit ${number}`}</h2>
+          <div className="drawer-head-actions">
+            {!isCreate && (
+              <button
+                type="button"
+                className={`icon-btn${task.starred ? ' is-starred' : ''}`}
+                aria-pressed={!!task.starred}
+                aria-label={task.starred ? 'Unstar task' : 'Star task'}
+                title={task.starred ? 'Unstar' : 'Star'}
+                onClick={() => store.toggleStar(task.id)}
+              >
+                <IconStar size={17} filled={task.starred} />
+              </button>
+            )}
+            <button type="button" className="icon-btn" onClick={requestClose} aria-label="Close">
+              <IconX size={18} />
+            </button>
           </div>
-          <button className="drawer-close" onClick={onClose}><IconX size={14} /></button>
-        </div>
+        </header>
 
         <div className="drawer-body">
-          {/* Overdue warning */}
+          <label className="sr-only" htmlFor={`${ids}-title`}>Title</label>
+          <textarea
+            id={`${ids}-title`}
+            ref={titleRef}
+            className={`drawer-title${error ? ' is-invalid' : ''}`}
+            rows={2}
+            value={form.title}
+            placeholder={isCreate ? 'Task title' : 'Untitled task'}
+            aria-invalid={!!error}
+            aria-describedby={error ? `${ids}-err` : undefined}
+            onChange={e => set({ title: e.target.value })}
+            onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) e.preventDefault(); }}
+          />
+          {error && <p id={`${ids}-err`} className="field-error"><IconAlert size={14} /> {error}</p>}
+
           {overdue && (
-            <div style={{
-              display: 'flex', alignItems: 'center', gap: 7,
-              padding: '8px 10px',
-              background: 'var(--overdue-bg)',
-              border: '1px solid rgba(232,24,90,0.25)',
-              borderRadius: 'var(--radius-sm)',
-              fontSize: 12, color: 'var(--priority-high)',
-              fontWeight: 500,
-              animation: 'scaleIn 0.15s ease',
-            }}>
-              <IconAlertCircle size={13} />
-              This task is overdue
-            </div>
+            <p className="redline-note"><IconAlert size={15} /> {describeDue(form.dueDate)}. Change the due date or move it on.</p>
           )}
 
-          {/* Title */}
-          <div className="drawer-field">
-            <label className="drawer-label">Title</label>
-            <input
-              className="drawer-input"
-              value={form.title}
-              onChange={e => set('title', e.target.value)}
-              placeholder="Task title"
-            />
-          </div>
+          <div className="fields">
+            <div className="field">
+              <label htmlFor={`${ids}-status`}>Status</label>
+              <select id={`${ids}-status`} className="input" value={columnId} onChange={e => setColumnId(e.target.value)}>
+                {board.columnOrder.map(cid => <option key={cid} value={cid}>{board.columns[cid].title}</option>)}
+              </select>
+            </div>
 
-          {/* Description */}
-          <div className="drawer-field">
-            <label className="drawer-label">Description</label>
-            <textarea
-              className="drawer-input drawer-textarea"
-              value={form.description}
-              onChange={e => set('description', e.target.value)}
-              placeholder="Add a description..."
-            />
-          </div>
+            <div className="field">
+              <span className="field-label" id={`${ids}-prio`}>Priority</span>
+              <div className="seg" role="radiogroup" aria-labelledby={`${ids}-prio`}>
+                {PRIORITIES.map(p => (
+                  <button
+                    key={p.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={form.priority === p.value}
+                    className="seg-btn"
+                    onClick={() => set({ priority: p.value })}
+                  >
+                    <PriorityRamp priority={p.value} withLabel />
+                  </button>
+                ))}
+              </div>
+            </div>
 
-          {/* Priority */}
-          <div className="drawer-field">
-            <label className="drawer-label"><IconFlag size={10} /> Priority</label>
-            <div className="priority-control">
-              {[
-                { value: 'high',   label: 'High',   color: '#E8185A' },
-                { value: 'medium', label: 'Medium', color: '#D97706' },
-                { value: 'low',    label: 'Low',    color: '#16A34A' },
-              ].map(p => (
+            <div className="field">
+              <label htmlFor={`${ids}-due`}>Due date</label>
+              <div className="date-input">
+                <input
+                  ref={dateRef}
+                  id={`${ids}-due`}
+                  type="date"
+                  className={`input${overdue ? ' is-alert' : ''}${form.dueDate ? '' : ' is-empty'}`}
+                  value={form.dueDate}
+                  onChange={e => set({ dueDate: e.target.value })}
+                />
                 <button
-                  key={p.value}
-                  className={`priority-option ${form.priority === p.value ? `active ${p.value}` : ''}`}
-                  onClick={() => set('priority', p.value)}
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Open calendar"
+                  tabIndex={-1}
+                  onClick={() => { try { dateRef.current?.showPicker(); } catch { dateRef.current?.focus(); } }}
                 >
-                  <span style={{
-                    width: 6, height: 6, borderRadius: '50%',
-                    background: form.priority === p.value ? p.color : 'var(--border-strong)',
-                    flexShrink: 0,
-                  }} />
-                  {p.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Due date */}
-          <div className="drawer-field">
-            <label className="drawer-label"><IconCalendar size={10} /> Due Date</label>
-            <input
-              className="drawer-input"
-              type="date"
-              value={form.dueDate}
-              onChange={e => set('dueDate', e.target.value)}
-              style={overdue ? { borderColor: 'var(--accent)', color: 'var(--priority-high)' } : {}}
-            />
-          </div>
-
-          {/* Assignee */}
-          <div className="drawer-field">
-            <label className="drawer-label"><IconUser size={10} /> Assignee</label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              {form.assignee && (
-                <div style={{
-                  width: 28, height: 28, borderRadius: '50%',
-                  background: getAvatarColor(form.assignee),
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 10, fontWeight: 700, color: '#fff', flexShrink: 0,
-                }}>
-                  {form.assignee}
-                </div>
-              )}
-              <input
-                className="drawer-input"
-                value={form.assignee}
-                onChange={e => set('assignee', e.target.value.toUpperCase().slice(0, 3))}
-                placeholder="Initials (e.g. CO)"
-                maxLength={3}
-                style={{ flex: 1 }}
-              />
-            </div>
-          </div>
-
-          {/* Tags */}
-          <div className="drawer-field">
-            <label className="drawer-label"><IconTag size={10} /> Tags</label>
-            <div className="tags-wrap" onClick={e => e.currentTarget.querySelector('input')?.focus()}>
-              {(form.tags || []).map(tag => (
-                <span key={tag} className="tag-chip">
-                  {tag}
-                  <button onClick={() => removeTag(tag)}><IconX size={9} /></button>
-                </span>
-              ))}
-              <input
-                className="tag-input"
-                value={tagInput}
-                onChange={e => setTagInput(e.target.value)}
-                onKeyDown={addTag}
-                placeholder={(form.tags || []).length === 0 ? 'Add tags...' : ''}
-              />
-            </div>
-          </div>
-
-          {/* Delete confirm */}
-          {confirmDelete && (
-            <div className="delete-confirm">
-              <strong style={{ fontSize: 13 }}>Delete this task?</strong>
-              <p>This action cannot be undone. The task will be permanently removed.</p>
-              <div className="delete-confirm-actions">
-                <button className="btn-confirm-delete" onClick={() => { onDelete(task.id); onClose(); }}>
-                  Delete permanently
-                </button>
-                <button className="btn-cancel" onClick={() => setConfirmDelete(false)}>
-                  Cancel
+                  <IconCalendar size={16} />
                 </button>
               </div>
             </div>
+
+            <div className="field">
+              <label htmlFor={`${ids}-who`}>Assignee</label>
+              <div className="input-with-avatar">
+                <Avatar initials={form.assignee.trim().toUpperCase()} />
+                <input
+                  id={`${ids}-who`}
+                  className="input"
+                  list={`${ids}-people`}
+                  value={form.assignee}
+                  maxLength={3}
+                  placeholder="Initials"
+                  autoComplete="off"
+                  onChange={e => set({ assignee: e.target.value.toUpperCase().replace(/[^A-Z]/g, '') })}
+                />
+                <datalist id={`${ids}-people`}>
+                  {assignees.map(a => <option key={a} value={a} />)}
+                </datalist>
+              </div>
+            </div>
+
+            <div className="field field--full">
+              <label htmlFor={`${ids}-tags`}>Tags</label>
+              <div className="tag-input" onClick={e => e.currentTarget.querySelector('input')?.focus()}>
+                {form.tags.map(tag => (
+                  <span key={tag} className="tag-chip">
+                    {tag}
+                    <button type="button" aria-label={`Remove tag ${tag}`} onClick={() => set({ tags: form.tags.filter(t => t !== tag) })}>
+                      <IconX size={11} />
+                    </button>
+                  </span>
+                ))}
+                <input
+                  id={`${ids}-tags`}
+                  value={tagDraft}
+                  placeholder={form.tags.length ? '' : 'Type a tag, press Enter'}
+                  onChange={e => setTagDraft(e.target.value)}
+                  onBlur={addTag}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addTag(); }
+                    if (e.key === 'Backspace' && !tagDraft && form.tags.length) set({ tags: form.tags.slice(0, -1) });
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="field field--full">
+              <label htmlFor={`${ids}-desc`}>Description</label>
+              <textarea
+                id={`${ids}-desc`}
+                className="input input--area"
+                rows={5}
+                value={form.description}
+                placeholder="Context, acceptance criteria, links…"
+                onChange={e => set({ description: e.target.value })}
+              />
+            </div>
+          </div>
+
+          {!isCreate && (
+            <section className="revisions" aria-labelledby={`${ids}-rev`}>
+              <h3 id={`${ids}-rev`}>Revisions</h3>
+              <table>
+                <thead>
+                  <tr><th scope="col">Rev</th><th scope="col">Change</th><th scope="col">By</th><th scope="col">When</th></tr>
+                </thead>
+                <tbody>
+                  {rows.map(e => (
+                    <tr key={e.id} className={e.letter ? '' : 'is-move'}>
+                      <td className="mono">{e.letter || '·'}</td>
+                      <td>{e.text}</td>
+                      <td className="mono">{e.by}</td>
+                      <td className="mono" title={new Date(e.at).toLocaleString()}>{timeAgo(e.at)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
           )}
         </div>
 
-        {/* Activity */}
-        <div className="drawer-activity">
-          <div className="drawer-activity-title">Activity</div>
-          {FAKE_ACTIVITY.map((a, i) => (
-            <div key={i} className="activity-item" style={{ animationDelay: `${i * 0.05}s` }}>
-              <div className="activity-avatar" style={{ background: getAvatarColor(a.user) }}>{a.user}</div>
-              <span className="activity-text"><strong>{a.user}</strong> {a.text}</span>
-              <span className="activity-time">{a.time}</span>
+        <footer className="drawer-foot">
+          {confirm === 'delete' ? (
+            <div className="confirm" role="alert">
+              <span>Delete {number}? You can undo for a few seconds.</span>
+              <button type="button" className="btn btn--ghost btn--sm" onClick={() => setConfirm(null)}>Keep</button>
+              <button type="button" className="btn btn--danger btn--sm" onClick={() => { store.deleteTask(task.id); onClose(); }}>Delete</button>
             </div>
-          ))}
-        </div>
-
-        <div className="drawer-footer">
-          <button className="btn-primary" onClick={handleSave}>Save changes</button>
-          <button className="btn-danger" onClick={() => setConfirmDelete(true)}>
-            <IconTrash size={13} />
-          </button>
-        </div>
+          ) : confirm === 'discard' ? (
+            <div className="confirm" role="alert">
+              <span>Discard unsaved changes?</span>
+              <button type="button" className="btn btn--ghost btn--sm" onClick={() => setConfirm(null)}>Keep editing</button>
+              <button type="button" className="btn btn--danger btn--sm" onClick={onClose}>Discard</button>
+            </div>
+          ) : (
+            <>
+              {!isCreate && (
+                <button type="button" className="btn btn--danger-quiet" onClick={() => setConfirm('delete')}>
+                  <IconTrash size={15} /> Delete
+                </button>
+              )}
+              <span className="drawer-foot-gap" />
+              <button type="button" className="btn btn--ghost" onClick={requestClose}>Cancel</button>
+              <button type="button" className="btn btn--primary" onClick={save} disabled={!isCreate && !dirty}>
+                {isCreate ? 'Create task' : 'Save'} <kbd className="btn-kbd" aria-hidden="true">Ctrl ↵</kbd>
+              </button>
+            </>
+          )}
+        </footer>
       </div>
-    </>
+    </dialog>
   );
 }
