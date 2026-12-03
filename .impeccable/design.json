@@ -1,0 +1,506 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T00:00:00Z",
+  "title": "Design System: Sleek Task",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Cool Sheet Ground",
+        "cssVar": "--ground",
+        "dark": "#0C2140",
+        "tonalRamp": [
+          "#1A2430",
+          "#2F3B4A",
+          "#4A5868",
+          "#6A7888",
+          "#909CAA",
+          "#B8C2CC",
+          "#DCE3EB",
+          "#F3F6FA"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "White Sheet",
+        "cssVar": "--sheet",
+        "dark": "#12305A"
+      },
+      "sheet-2": {
+        "role": "neutral",
+        "displayName": "Sheet Tint",
+        "cssVar": "--sheet-2",
+        "dark": "#173966"
+      },
+      "sheet-3": {
+        "role": "neutral",
+        "displayName": "Sheet Tint, Deep (tag fill)",
+        "cssVar": "--sheet-3",
+        "dark": "#1C4374"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Blue Linework",
+        "cssVar": "--line",
+        "dark": "#2A4E80"
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Blue Linework, Strong",
+        "cssVar": "--line-strong",
+        "dark": "#4469A0"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Drawing Ink",
+        "cssVar": "--ink",
+        "dark": "#EEF3FB",
+        "tonalRamp": [
+          "#0B1A33",
+          "#1E3050",
+          "#33476A",
+          "#5A6C8A",
+          "#8091AB",
+          "#A8B5C9",
+          "#D0D8E4",
+          "#EEF3FB"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Drawing Ink, Secondary",
+        "cssVar": "--ink-2",
+        "dark": "#C3D2E8"
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Drawing Ink, Muted",
+        "cssVar": "--ink-3",
+        "dark": "#94AACB"
+      },
+      "drafting-blue": {
+        "role": "primary",
+        "displayName": "Drafting Blue",
+        "cssVar": "--blue",
+        "dark": "#8DB9FF",
+        "tonalRamp": [
+          "#0C2450",
+          "#123675",
+          "#184C99",
+          "#1F5FBF",
+          "#4B80D2",
+          "#8DB9FF",
+          "#BFD5F5",
+          "#E3ECFA"
+        ]
+      },
+      "drafting-blue-strong": {
+        "role": "primary",
+        "displayName": "Drafting Blue, Pressed",
+        "cssVar": "--blue-strong",
+        "dark": "#B0CFFF"
+      },
+      "drafting-blue-soft": {
+        "role": "primary",
+        "displayName": "Drafting Blue Wash",
+        "cssVar": "--blue-soft",
+        "dark": "rgba(141, 185, 255, 0.15)"
+      },
+      "redline": {
+        "role": "secondary",
+        "displayName": "Checker's Redline",
+        "cssVar": "--red",
+        "dark": "#FF8391",
+        "tonalRamp": [
+          "#4A0A14",
+          "#7A1222",
+          "#B31D31",
+          "#D7263D",
+          "#E85A6C",
+          "#FF8391",
+          "#FBC3CA",
+          "#FCEBEE"
+        ]
+      },
+      "redline-strong": {
+        "role": "secondary",
+        "displayName": "Redline, Pressed",
+        "cssVar": "--red-strong",
+        "dark": "#FFA6B0"
+      },
+      "redline-soft": {
+        "role": "secondary",
+        "displayName": "Redline Wash",
+        "cssVar": "--red-soft",
+        "dark": "rgba(255, 131, 145, 0.14)"
+      },
+      "prussian-rail": {
+        "role": "tertiary",
+        "displayName": "Prussian Rail (flat)",
+        "cssVar": "--rail",
+        "dark": "#081932",
+        "tonalRamp": [
+          "#050F1E",
+          "#081932",
+          "#0C2140",
+          "#12305C",
+          "#2A4E80",
+          "#4469A0",
+          "#A3BADC",
+          "#E4ECF8"
+        ]
+      },
+      "rail-ink": {
+        "role": "tertiary",
+        "displayName": "Rail Ink",
+        "cssVar": "--rail-ink",
+        "dark": "#E4ECF8"
+      },
+      "rail-ink-2": {
+        "role": "tertiary",
+        "displayName": "Rail Ink, Muted",
+        "cssVar": "--rail-ink-2",
+        "dark": "#93ABCE"
+      },
+      "ink-slate": {
+        "role": "column-ink",
+        "displayName": "Slate (default: Backlog, Done)",
+        "cssVar": "--ink-slate",
+        "dark": "#9DAEC7"
+      },
+      "ink-sky": {
+        "role": "column-ink",
+        "displayName": "Sky (default: To do)",
+        "cssVar": "--ink-sky",
+        "dark": "#5C86C2"
+      },
+      "ink-amber": {
+        "role": "column-ink",
+        "displayName": "Amber (user swatch only)",
+        "cssVar": "--ink-amber",
+        "dark": "#F0B458"
+      },
+      "ink-violet": {
+        "role": "column-ink",
+        "displayName": "Violet (user swatch only)",
+        "cssVar": "--ink-violet",
+        "dark": "#BBA6FF"
+      },
+      "ink-green": {
+        "role": "column-ink",
+        "displayName": "Green (user swatch only)",
+        "cssVar": "--ink-green",
+        "dark": "#74D3A0"
+      },
+      "blueprint-ground": {
+        "role": "neutral",
+        "displayName": "Blueprint Ground (dark --ground)"
+      },
+      "blueprint-sheet": {
+        "role": "neutral",
+        "displayName": "Blueprint Sheet (dark --sheet)"
+      },
+      "blueprint-line": {
+        "role": "neutral",
+        "displayName": "Blueprint Linework (dark --line)"
+      },
+      "blueprint-ink": {
+        "role": "neutral",
+        "displayName": "Blueprint White Ink (dark --ink)"
+      },
+      "blueprint-blue": {
+        "role": "primary",
+        "displayName": "Blueprint Blue (dark --blue)"
+      },
+      "blueprint-redline": {
+        "role": "secondary",
+        "displayName": "Blueprint Redline (dark --red)"
+      },
+      "blueprint-rail": {
+        "role": "tertiary",
+        "displayName": "Blueprint Rail (dark --rail)"
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Board title in the top bar (18px/680); the rail wordmark is 16px/700."
+      },
+      "title-drawer": {
+        "displayName": "Drawer Title",
+        "purpose": "Editable task title in the drawer."
+      },
+      "title-column": {
+        "displayName": "Column / Panel Title",
+        "purpose": "Column headers (14px), report panel headings (15px) and the Revisions heading, all 650."
+      },
+      "title-card": {
+        "displayName": "Card Title",
+        "purpose": "Card titles; done cards drop to ink-3."
+      },
+      "figure": {
+        "displayName": "Summary Figure",
+        "purpose": "Numbers in the board and report summary row, sans; 17px on phones."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running UI text and table cells, tabular numerals on."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Card meta line, summary labels and panel subtitles, in ink-3."
+      },
+      "label": {
+        "displayName": "Table Label",
+        "purpose": "Sentence-case table header cells in ink-3."
+      },
+      "id": {
+        "displayName": "Drawing ID",
+        "purpose": "Mono task IDs on cards, tables and the drawer header."
+      }
+    },
+    "shadows": [
+      {
+        "name": "rest",
+        "value": "0 1px 2px rgba(11, 26, 51, 0.06)",
+        "dark": "0 1px 2px rgba(0, 0, 0, 0.25)",
+        "purpose": "Cards, panels, table frames, the checked segment."
+      },
+      {
+        "name": "lift",
+        "value": "0 4px 14px rgba(11, 26, 51, 0.09)",
+        "dark": "0 4px 14px rgba(0, 0, 0, 0.3)",
+        "purpose": "Card hover."
+      },
+      {
+        "name": "drag",
+        "value": "0 14px 32px rgba(11, 26, 51, 0.2)",
+        "dark": "0 14px 32px rgba(0, 0, 0, 0.45)",
+        "purpose": "A card in flight, the drawer panel, the off-canvas rail."
+      },
+      {
+        "name": "pop",
+        "value": "0 10px 28px rgba(11, 26, 51, 0.16), 0 1px 3px rgba(11, 26, 51, 0.08)",
+        "dark": "0 10px 28px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3)",
+        "purpose": "Menus, dialogs, toasts."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 3px var(--blue-soft)",
+        "purpose": "Focused inputs, tag input, drawer title and quick-add."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Exponential ease-out for the drawer, the rail sheet, menus and meters."
+      },
+      {
+        "name": "t-fast",
+        "value": "120ms",
+        "purpose": "Hover and colour state changes."
+      },
+      {
+        "name": "t",
+        "value": "200ms",
+        "purpose": "Card shadow, opacity and drop-target fill."
+      },
+      {
+        "name": "drawer-in",
+        "value": "320ms translateX(32px) to none, with fade",
+        "purpose": "Drawer entrance; on phones it rises 24px instead."
+      },
+      {
+        "name": "rail-slide",
+        "value": "260ms",
+        "purpose": "Off-canvas rail on narrow screens."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all durations 1ms",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "search-narrow",
+        "value": "1180px"
+      },
+      {
+        "name": "reports-two-col",
+        "value": "1200px"
+      },
+      {
+        "name": "filters-wrap",
+        "value": "1020px"
+      },
+      {
+        "name": "rail-offcanvas",
+        "value": "860px"
+      },
+      {
+        "name": "one-column-pager",
+        "value": "760px"
+      },
+      {
+        "name": "drawer-full",
+        "value": "640px"
+      },
+      {
+        "name": "phone",
+        "value": "560px"
+      }
+    ],
+    "scrollbars": {
+      "webkit": "10px, no arrow buttons, line-strong thumb radius 10px inset 3px, ink-3 on hover",
+      "firefox": "@supports not selector(::-webkit-scrollbar): scrollbar-width thin, line-strong on transparent",
+      "columnLists": "scrollbar hidden"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled action per surface, such as New task or Save; can carry a key-cap hint.",
+      "html": "<button class=\"ds-btn ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg>New task<span class=\"ds-kbd\">N</span></button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 4px; border: 1px solid transparent; font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 13.5px; font-weight: 620; cursor: pointer; transition: background 120ms, border-color 120ms, color 120ms, transform 120ms; } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid var(--blue, #1F5FBF); outline-offset: 2px; } .ds-btn-primary { background: var(--blue, #1F5FBF); color: var(--on-blue, #fff); } .ds-btn-primary:hover { background: var(--blue-strong, #184C99); } .ds-kbd { font-family: 'Geist Mono Variable', ui-monospace, monospace; font-size: 11px; line-height: 1; padding: 3px 5px; border: 1px solid rgba(255,255,255,0.35); border-radius: 3px; opacity: 0.85; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary actions such as Cancel or Duplicate.",
+      "html": "<button class=\"ds-btn-ghost\">Cancel</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--line, #D4DEEB); background: var(--sheet, #fff); color: var(--ink-2, #33476A); font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 13.5px; font-weight: 620; cursor: pointer; transition: border-color 120ms, color 120ms; } .ds-btn-ghost:hover { border-color: var(--line-strong, #A8BAD2); color: var(--ink, #0B1A33); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--blue, #1F5FBF); outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Redline fill, only on the confirm step of a delete.",
+      "html": "<button class=\"ds-btn-danger\">Delete task</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 4px; border: 0; background: var(--red, #D7263D); color: var(--on-red, #fff); font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 13.5px; font-weight: 620; cursor: pointer; transition: background 120ms; } .ds-btn-danger:hover { background: var(--red-strong, #B31D31); } .ds-btn-danger:focus-visible { outline: 2px solid var(--blue, #1F5FBF); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Drawer fields; blue border and soft halo on focus.",
+      "html": "<input class=\"ds-input\" placeholder=\"Task title\" />",
+      "css": ".ds-input { width: 260px; height: 38px; padding: 0 10px; border: 1px solid var(--line, #D4DEEB); border-radius: 4px; background: var(--sheet, #fff); color: var(--ink, #0B1A33); font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 14px; transition: border-color 120ms, box-shadow 120ms; } .ds-input::placeholder { color: var(--ink-3, #5A6C8A); } .ds-input:hover { border-color: var(--line-strong, #A8BAD2); } .ds-input:focus { outline: none; border-color: var(--blue, #1F5FBF); box-shadow: 0 0 0 3px var(--blue-soft, #E3ECFA); }"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Neutral pill tags in Archivo, ink-2 on sheet-3; never blue.",
+      "html": "<span class=\"ds-tag\">security</span> <span class=\"ds-tag\">api</span>",
+      "css": ".ds-tag { display: inline-block; font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 12px; line-height: 1; padding: 4px 7px; border-radius: 10px; color: var(--ink-2, #33476A); background: var(--sheet-3, #E9EFF7); }"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "rail-link-active",
+      "description": "Flat Prussian rail, 38px links and mono counts.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-rail-link is-active\" href=\"#\">Board<span>20</span></a><a class=\"ds-rail-link\" href=\"#\">My tasks<span>4</span></a><a class=\"ds-rail-link\" href=\"#\">Starred<span>3</span></a><a class=\"ds-rail-link\" href=\"#\">Reports</a></nav>",
+      "css": ".ds-rail { display: flex; flex-direction: column; gap: 2px; width: 232px; padding: 14px; background: var(--rail, #12305C); font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 14px; } .ds-rail-link { display: flex; align-items: center; height: 38px; padding: 0 10px; border-radius: 4px; color: var(--rail-ink-2, #A3BADC); font-weight: 520; text-decoration: none; transition: background 120ms, color 120ms; } .ds-rail-link span { margin-left: auto; font-family: 'Geist Mono Variable', ui-monospace, monospace; font-size: 12px; } .ds-rail-link:hover { color: var(--rail-ink, #E4ECF8); background: rgba(255,255,255,0.06); } .ds-rail-link.is-active { color: #fff; background: rgba(255,255,255,0.13); font-weight: 640; } .ds-rail-link:focus-visible { outline: 2px solid var(--rail-ink, #E4ECF8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Task Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Title, neutral tags, then one quiet meta line: mono ID, priority ramp, due date with icon (redline + alert when overdue), avatar right.",
+      "html": "<article class=\"ds-card\" tabindex=\"0\"><h3 class=\"ds-card-title\">Implement rate limiting on all public API endpoints</h3><ul class=\"ds-card-tags\"><li>security</li><li>api</li></ul><div class=\"ds-meta\"><span class=\"ds-id\">ST-006</span><span class=\"ds-ramp\"><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i></span><span class=\"ds-due is-alert\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 8v4M12 16h.01\"/></svg>Dec 1</span><span class=\"ds-avatar\">CO</span></div></article>",
+      "css": ".ds-card { width: 288px; background: var(--sheet, #fff); border: 1px solid var(--line, #D4DEEB); border-radius: 4px; box-shadow: 0 1px 2px rgba(11,26,51,0.06); font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; color: var(--ink, #0B1A33); cursor: pointer; transition: border-color 120ms, box-shadow 200ms; } .ds-card:hover { border-color: var(--line-strong, #A8BAD2); box-shadow: 0 4px 14px rgba(11,26,51,0.09); } .ds-card:focus-visible { outline: 2px solid var(--blue, #1F5FBF); outline-offset: 1px; } .ds-card-title { margin: 0; padding: 12px 12px 8px; font-size: 14px; font-weight: 560; line-height: 1.4; } .ds-card-tags { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0 12px 10px; } .ds-card-tags li { font-size: 12px; line-height: 1; padding: 4px 7px; border-radius: 10px; color: var(--ink-2, #33476A); background: var(--sheet-3, #E9EFF7); } .ds-meta { display: flex; align-items: center; gap: 12px; padding: 2px 12px 11px; font-size: 12.5px; color: var(--ink-3, #5A6C8A); } .ds-id { font-family: 'Geist Mono Variable', ui-monospace, monospace; font-size: 11.5px; } .ds-due { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; } .ds-due.is-alert { color: var(--red, #D7263D); font-weight: 600; } .ds-ramp { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; } .ds-ramp i { width: 3px; border-radius: 1px; background: var(--line-strong, #A8BAD2); } .ds-ramp i:nth-child(1) { height: 5px; } .ds-ramp i:nth-child(2) { height: 8px; } .ds-ramp i:nth-child(3) { height: 11px; } .ds-ramp i.on { background: var(--ink, #0B1A33); } .ds-avatar { margin-left: auto; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-family: 'Geist Mono Variable', ui-monospace, monospace; font-size: 9.5px; font-weight: 600; color: var(--blue, #1F5FBF); background: var(--blue-soft, #E3ECFA); box-shadow: inset 0 0 0 1px rgba(31,95,191,0.35); }"
+    },
+    {
+      "name": "Summary Row",
+      "kind": "custom",
+      "refersTo": "summary-row",
+      "description": "Plain row of 20px sans figures over sentence-case labels; Overdue turns redline; completion carries a 72px meter.",
+      "html": "<dl class=\"ds-sum\"><div><dt>Total</dt><dd>20</dd></div><div><dt>Open</dt><dd>16</dd></div><div><dt>Due this week</dt><dd>5</dd></div><div class=\"is-alert\"><dt>Overdue</dt><dd>3</dd></div><div><dt>Done</dt><dd>20%<span class=\"ds-meter\"><i style=\"width:20%\"></i></span></dd></div></dl>",
+      "css": ".ds-sum { display: flex; flex-wrap: wrap; gap: 4px 36px; margin: 0; padding: 14px 24px 2px; font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; } .ds-sum div { display: flex; flex-direction: column-reverse; } .ds-sum dt { font-size: 12.5px; color: var(--ink-3, #5A6C8A); white-space: nowrap; } .ds-sum dd { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 640; line-height: 1.25; letter-spacing: -0.01em; color: var(--ink, #0B1A33); } .ds-sum .is-alert dd { color: var(--red, #D7263D); } .ds-meter { width: 72px; height: 4px; border-radius: 2px; background: var(--sheet-3, #E9EFF7); overflow: hidden; } .ds-meter i { display: block; height: 100%; background: var(--blue, #1F5FBF); border-radius: 2px; }"
+    },
+    {
+      "name": "Column Header",
+      "kind": "custom",
+      "refersTo": "column-header",
+      "description": "8px ink dot, 14px/650 title, mono count; no underline rule.",
+      "html": "<div class=\"ds-colhead\"><span class=\"ds-dot\"></span><h2>In progress</h2><span class=\"ds-count\">4</span></div>",
+      "css": ".ds-colhead { display: flex; align-items: center; gap: 8px; width: 288px; height: 40px; font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; } .ds-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-blue, #1F5FBF); } .ds-colhead h2 { margin: 0; font-size: 14px; font-weight: 650; color: var(--ink, #0B1A33); } .ds-count { font-family: 'Geist Mono Variable', ui-monospace, monospace; font-size: 12px; color: var(--ink-3, #5A6C8A); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Drawing Office",
+    "overview": "Sleek Task is a Kanban board kept the way a quiet drawing office keeps its sheets. Every task is a numbered drawing (ST-001) with a revision letter, and every saved change goes into a revision table in the drawer. The board itself is a familiar Kanban shell: columns, cards, a drawer. The drafting world comes through in the palette, the numbering and the revision record, not in ornament. A reviewer reads a calm, ordinary board first and only later notices that every task carries a drawing number and a revision history.\n\nThe light theme is a whiteprint: blue linework on a cool sheet, near-black ink and one drafting blue. The dark theme is a blueprint: white linework on Prussian blue. Both share a plain Prussian rail. A checker's redline appears only when something is overdue or about to be destroyed. Density is that of a working tool: 14px body text, hairline rules, 3 to 6px corners, soft pill tags and almost no shadow.\n\nAn earlier pass dressed every card and summary in ruled, uppercase-labelled title-block cells, wide-axis headings and a drafting grid; the user found it tacky, and all of that was removed. The system also rejects the grey-board, indigo-accent SaaS default and the pink-blush look it replaced.",
+    "keyCharacteristics": [
+      "Quiet surfaces: cards end in a single meta line, summaries are a plain row of figures, column headers are a dot, a title and a count.",
+      "One working accent (drafting blue) plus a redline kept for alarms; everything else is ink, neutral tints and linework.",
+      "Archivo at plain weights for everything people read; Geist Mono only for drawing data such as IDs, revision letters and counts.",
+      "Hairline 1px rules carry the structure; shadows are faint and only show lift.",
+      "Motion is limited to short functional entrances: the drawer slide, menus, toasts and meters filling."
+    ],
+    "rules": [
+      {
+        "name": "The Redline Rule",
+        "body": "Redline marks only what is overdue or what will be destroyed. If nothing is late and nothing is being deleted, no red appears on screen.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Pen Rule",
+        "body": "Drafting blue is the only accent. Avatars are uniformly drafting blue on blue-soft, and stars are drafting blue. Nothing is colour-coded per person, per priority or per tag.",
+        "section": "colors"
+      },
+      {
+        "name": "The Clean Sheet Rule",
+        "body": "No surface carries a pattern or grid. The ground, the rail and every panel are flat colour; structure comes from hairlines.",
+        "section": "colors"
+      },
+      {
+        "name": "The Plain Weight Rule",
+        "body": "Headings get their presence from weight (650–700) and a touch of negative tracking, never from width axes, font-stretch, uppercase or letter-spaced capitals. Keep heading sizes at 21px and below.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lettering Rule",
+        "body": "Mono is for drawing data: task IDs, revision letters, dates inside date inputs and tables, avatar initials, counts (rail, column, report tables) and key caps. Labels, headers, tags, titles, descriptions and the summary figures are set in Archivo.",
+        "section": "typography"
+      },
+      {
+        "name": "The Linework-First Rule",
+        "body": "If a hairline can separate two things, use the hairline. Shadow is only for showing that something has lifted off the sheet.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do end every card in its single meta line: mono ID, priority ramp, due date with its icon, avatar on the right.",
+      "Do show summaries as a plain row of 20px figures over sentence-case 12.5px labels.",
+      "Do keep every surface flat: ground #F3F6FA, a plain Prussian rail, white sheets.",
+      "Do use drafting blue (#1F5FBF) as the only accent: buttons, focus, stars, avatars, bars.",
+      "Do keep tags as neutral sheet-3 pills with ink-2 text.",
+      "Do reserve redline (#D7263D) for overdue dates and destructive actions, and keep the destructive action apart from the save actions.",
+      "Do set IDs, revision letters, date inputs, avatar initials and counts in Geist Mono; set labels, headers, tags, figures and all written text in Archivo.",
+      "Do set headings at plain Archivo weights 650–700 and labels in sentence case.",
+      "Do show priority with the fixed 1–3 bar ramp in ink.",
+      "Do default new columns to slate / sky / blue / ink / slate; leave amber, violet, green and red as user-picked swatches.",
+      "Do hold column width at 288px, the rail at 232px and the board gap at 16px.",
+      "Do keep corners at 3, 4 or 6px (pills for tags and the pager) and separate regions with 1px linework.",
+      "Do keep motion to short functional entrances on the 0.16, 1, 0.3, 1 ease-out: the drawer slide, menus and toasts popping in, meters filling; respect reduced motion."
+    ],
+    "donts": [
+      "Don't put a coloured stripe down the side of a card; the column's ink lives in its header dot.",
+      "Don't bring back ruled title-block cells on cards or summaries, or a revision letter on cards.",
+      "Don't use uppercase or letter-spaced mono for labels or table headers.",
+      "Don't use font-stretch or the width axis on headings.",
+      "Don't lay a grid or pattern over the rail, board, lists or reports.",
+      "Don't colour tags blue or per tag.",
+      "Don't use redline for emphasis, branding or high priority.",
+      "Don't colour avatars per person or priority bars per level.",
+      "Don't set tags, titles or descriptions in mono.",
+      "Don't fall back to a grey board with an indigo accent, or to the pink-blush look this system replaced.",
+      "Don't add heavy or hard-offset shadows; depth is linework first."
+    ]
+  }
+}

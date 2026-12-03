@@ -1,35 +1,49 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import '../styles/layout.css';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { IconCheck, IconUndo, IconX } from './Icons';
 
-let _addToast = null;
+import { setToastListener } from '../utils/toast';
 
-export function toast(message, type = 'default') {
-  _addToast?.({ message, type, id: Date.now() });
-}
+const LIFETIME = 3200;
+const LIFETIME_WITH_ACTION = 6000;
 
-export default function ToastContainer() {
+export default function ToastRegion() {
   const [toasts, setToasts] = useState([]);
+  const timers = useRef({});
 
-  const addToast = useCallback((t) => {
-    setToasts(prev => [...prev, t]);
-    setTimeout(() => {
-      setToasts(prev => prev.map(x => x.id === t.id ? { ...x, exiting: true } : x));
-      setTimeout(() => setToasts(prev => prev.filter(x => x.id !== t.id)), 220);
-    }, 2800);
+  const dismiss = useCallback((id) => {
+    clearTimeout(timers.current[id]);
+    setToasts(prev => prev.map(t => (t.id === id ? { ...t, leaving: true } : t)));
+    setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 180);
   }, []);
 
-  useEffect(() => { _addToast = addToast; return () => { _addToast = null; }; }, [addToast]);
+  const add = useCallback((t) => {
+    setToasts(prev => [...prev.slice(-2), t]);
+    timers.current[t.id] = setTimeout(() => dismiss(t.id), t.action ? LIFETIME_WITH_ACTION : LIFETIME);
+  }, [dismiss]);
 
-  if (!toasts.length) return null;
+  useEffect(() => {
+    setToastListener(add);
+    return () => setToastListener(null);
+  }, [add]);
 
   return (
-    <div className="toast-container">
+    <div className="toast-region" role="status" aria-live="polite">
       {toasts.map(t => (
-        <div key={t.id} className={`toast ${t.exiting ? 'exiting' : ''}`}>
-          <span className="toast-accent">
-            {t.type === 'success' ? '✓' : t.type === 'error' ? '✕' : '·'}
-          </span>
-          {t.message}
+        <div key={t.id} className={`toast${t.leaving ? ' is-leaving' : ''}`}>
+          <span className="toast-icon"><IconCheck size={14} /></span>
+          <span className="toast-msg">{t.message}</span>
+          {t.action && (
+            <button
+              type="button"
+              className="toast-action"
+              onClick={() => { t.action.onClick(); dismiss(t.id); }}
+            >
+              <IconUndo size={13} /> {t.action.label}
+            </button>
+          )}
+          <button type="button" className="toast-close" aria-label="Dismiss" onClick={() => dismiss(t.id)}>
+            <IconX size={12} />
+          </button>
         </div>
       ))}
     </div>

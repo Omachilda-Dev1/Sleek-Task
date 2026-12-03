@@ -1,160 +1,122 @@
 # Sleek Task
 
+A calm, keyboard-friendly Kanban board where every task has an ID and every saved change is a revision.
 
+Sleek Task runs entirely in the browser: no account, no backend, no setup. It opens on a seeded demo board (dates are generated relative to today, so there is always a realistic mix of upcoming, due-soon and overdue work) and saves every change to `localStorage`.
 
-A production-grade Kanban board built with React. Designed to feel like a premium productivity tool — bold color, intentional typography, and fluid interactions throughout.
+![Sleek Task board, light theme](docs/screenshots/board-light.png)
 
----
+## Screenshots
 
-## Overview
+| Dark theme | Task details and revision history |
+|---|---|
+| ![Board in the dark theme](docs/screenshots/board-dark.png) | ![Task drawer with the revision table](docs/screenshots/task-drawer.png) |
 
-Sleek Task is a fully client-side Kanban application with drag-and-drop task management, real-time filtering, a persistent board state, and a polished light/dark theme system. It ships with 20 realistic demo tasks across five columns and zero external UI dependencies.
+| Reports | My tasks |
+|---|---|
+| ![Reports view](docs/screenshots/reports.png) | ![My tasks list](docs/screenshots/my-tasks.png) |
 
----
+<p align="center"><img src="docs/screenshots/mobile.png" alt="Board on a phone" width="320"></p>
 
-## Tech Stack
+## Design
 
-- React 19 — functional components and hooks only
-- @hello-pangea/dnd — drag and drop
-- Vite — build tooling
-- CSS custom properties — theming and design tokens, no Tailwind
-- localStorage — board persistence
-- Google Fonts — DM Sans (400, 500, 600)
+A calm, drafting-blue look with a Prussian-blue sidebar:
 
----
+- **Light and dark themes.** A cool pale sheet with near-black ink and one drafting blue in light mode; deep Prussian blue in dark mode. Follows the OS setting, with a manual toggle.
+- **Quiet cards.** Title, tags, then one meta line: task ID, a three-bar priority indicator, the due date and the owner.
+- **Revisions.** Each saved edit bumps a task's revision letter (A, B, C…), and the task drawer shows the full revision history from the activity log.
+- **Red is reserved** for overdue work and destructive actions.
+
+Type is Archivo for text and Geist Mono for IDs and revision letters. Both are self-hosted.
 
 ## Features
 
-### Board
+**Board**
+- Drag cards within and between columns, by mouse, touch or keyboard (Space to lift, arrows to move).
+- Add, rename, recolour and delete columns. A column can't be deleted while it still holds tasks.
+- Mark any column as the completion column; its tasks count as done.
+- Quick-add tasks inline, several in a row.
+- Star and duplicate tasks straight from a card.
+- On phones, each column fills the screen and snaps, with a column pager at the top.
 
-- Five default columns: Backlog, To Do, In Progress, In Review, Done
-- Horizontally scrollable board layout
-- Inline editable board title (double-click)
-- Add and delete columns
-- Column accent color picker (6 presets)
-- Inline column rename (double-click)
-- Column deletion blocked when tasks are present, with tooltip
+**Tasks**
+- The drawer edits title, status, priority, due date, assignee, tags and description.
+- Overdue tasks get a redline notice with how many days late they are.
+- Unsaved changes are protected: closing asks before discarding.
+- Delete asks for confirmation, then offers Undo.
 
-### Drag and Drop
+**Views**
+- **Board**, **My tasks** (assigned to the person you're working as), **Starred** and **Reports**.
+- List views are sortable tables with a "show completed" toggle and real empty states.
+- Reports: tasks by status, open work per person (with overdue counts), open work by priority, a "needs attention" list (overdue or due within 7 days), 7-day created/completed counts, and recent activity.
+- Views live in the URL (`#/mine`, `#/starred`, `#/reports`), so reload and the back button work.
 
-- Tasks draggable between and within columns
-- Column background transitions on drag-over
-- Spring physics on drop via cubic-bezier easing
-- Toast notification on cross-column move
+**Search and filters**
+- Search across titles, descriptions, tags and IDs (e.g. `ST-012`). Non-matching cards dim instead of disappearing, and column counts show matches.
+- Filter by priority and assignee.
 
-### Task Cards
+**Keyboard**
 
-- Priority badge with color-coded dot (High / Medium / Low)
-- Card ID in top-right corner (e.g. #ST-001)
-- Left border stripe matches priority color
-- Due date with overdue detection — turns accent red when past due
-- Assignee avatar — 24px circle, color derived from initials hash
-- Tag chips rendered inline
-- Comment and attachment counts
-- Inline title editing on double-click
-- Duplicate card via icon button
-- Done column cards rendered at reduced opacity with strikethrough title
-- Staggered entrance animation on mount
+| Key | Action |
+|---|---|
+| `N` | New task |
+| `/` | Search |
+| `?` | Shortcut list |
+| `Esc` | Close drawer, menu or dialog |
+| `Ctrl` + `Enter` | Save the open task |
 
-### Task Drawer
+**Accessibility**
+- Keyboard access throughout, visible focus, labelled icon buttons, modal dialogs with focus trapping, and ARIA menus with arrow-key navigation.
+- WCAG AA contrast in both themes. Reduced-motion preference respected.
 
-- Slides in from the right with spring animation
-- Fields: title, description, priority (segmented control), due date, assignee, tags
-- Tag input — press Enter or comma to add, click X to remove
-- Overdue warning banner when due date has passed
-- Activity feed (last 4 actions)
-- Animated field entrance on open
-- Delete with inline confirmation step
-- Escape key closes the drawer
+## Tech stack
 
-### Search and Filter
+- React 19 (function components and hooks)
+- Vite
+- [@hello-pangea/dnd](https://github.com/hello-pangea/dnd) for drag and drop
+- Plain CSS with custom properties: no UI kit, no Tailwind
+- `@fontsource-variable` for self-hosted fonts
 
-- Real-time search across title, description, and tags
-- Non-matching cards dim to 22% opacity — not hidden
-- Filter by priority (High / Medium / Low)
-- Filter by assignee
-- Active filter chips with dismiss button
+## Run it
 
-### Sidebar
+```bash
+cd sleek-task
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # production build in dist/
+npm run lint
+```
 
-- Live stats: total tasks, completed, in progress, overdue, high priority
-- Completion progress bar
-- Navigation: Board, My Tasks, Starred, Reports
+Settings → **Reset demo board** restores the seeded data at any time.
 
-### Stats Bar
-
-- Four metric tiles: Total Tasks, In Progress, Completed, Overdue
-- Animated completion progress bar
-- Animates in on mount with staggered delay
-
-### Theme
-
-- Detects OS preference on load via `prefers-color-scheme`
-- Manual toggle (sun/moon icon) in the top bar
-- Persisted to localStorage under key `sleek_task_theme`
-- Light mode: warm blush-pink base (`#FFF3F8`) with pink-tinted surfaces and borders
-- Dark mode: deep near-black greys (`#0D0D0F` to `#1F1F23`) with high-contrast text
-
-### Persistence
-
-- Board state saved to localStorage under key `sleek_task_board`
-- Version guard auto-clears stale data on schema changes
-- Reset to demo board via the settings menu
-
-### Keyboard Shortcuts
-
-| Key      | Action                          |
-|----------|---------------------------------|
-| N        | Quick-add card in first column  |
-| Escape   | Close drawer or add form        |
-
-### Toast Notifications
-
-- Appears on: card added, card duplicated, card moved, changes saved, task deleted, column added, board reset
-- Auto-dismisses after 2.8 seconds with exit animation
-
----
-
-## Project Structure
+## Project structure
 
 ```
-src/
+sleek-task/src/
+  App.jsx               app shell: routing, filters, shortcuts, drawer state
   components/
-    Board.jsx           — root layout, DragDropContext, state wiring
-    BoardHeader.jsx     — topbar with title, search, theme toggle, settings
-    Sidebar.jsx         — nav, live stats, completion progress
-    StatsBar.jsx        — metric tiles below the topbar
-    Column.jsx          — droppable column with header, task list, footer
-    TaskCard.jsx        — draggable card with all metadata
-    TaskDrawer.jsx      — slide-in edit panel
-    AddTaskForm.jsx     — inline card creation form
-    SearchBar.jsx       — search input and filter dropdowns
-    ThemeToggle.jsx     — sun/moon icon button
-    Toast.jsx           — notification system
-    Icons.jsx           — SVG icon components (30+ icons)
+    Sidebar.jsx         navigation rail with live counts and completion
+    TopBar.jsx          board title, search, filters, theme, settings
+    BoardView.jsx       drag-and-drop board, summary row, phone pager
+    Column.jsx          column header, menu, colour picker, card list
+    TaskCard.jsx        task card
+    AddTaskForm.jsx     inline quick-add
+    TaskDrawer.jsx      create/edit dialog with the revision table
+    ListView.jsx        My tasks and Starred tables
+    ReportsView.jsx     reports
+    Menu.jsx            accessible dropdown menu
+    Toast.jsx           toasts with Undo
+    ShortcutsDialog.jsx keyboard shortcut list
+    TitleBlock.jsx      summary figures row
+    Bits.jsx, Icons.jsx avatar, priority indicator, icons
   hooks/
-    useBoard.js         — all board state and actions
-    usePersistence.js   — localStorage read/write with version guard
-    useTheme.js         — theme detection, toggle, persistence
-  utils/
-    id.js               — ID generation and card ID formatting
-    date.js             — date formatting and overdue detection
-    avatar.js           — assignee color from initials hash
-  constants/
-    demo.js             — 20 seed tasks across 5 columns
-    colors.js           — column accent color presets
-  styles/
-    globals.css         — CSS custom properties, reset, keyframes, scrollbars
-    layout.css          — app shell, sidebar, topbar, stats bar, toast
-    board.css           — board scroll area
-    column.css          — column, header, task list, color picker
-    card.css            — task card, badges, tags, footer
-    drawer.css          — side drawer, form controls, activity feed
-    searchbar.css       — search input, filter dropdowns, chips
+    useBoard.js         board state, actions and the activity log
+    usePersistence.js   localStorage with a schema version guard
+    useTheme.js         theme detection, toggle and persistence
+  constants/            demo board generator, column inks, priorities
+  utils/                dates, IDs and revision letters, filters, toast bus
+  styles/               tokens.css, app.css, board.css, drawer.css, views.css
 ```
-
-
-
 
 ## License
 

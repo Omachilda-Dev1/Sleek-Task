@@ -1,11 +1,16 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import './styles/globals.css';
-import './styles/layout.css';
-import Board from './components/Board';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import '@fontsource-variable/archivo/standard.css';
+import '@fontsource-variable/geist-mono';
+import './styles/tokens.css';
+import './styles/app.css';
+import './styles/board.css';
+import './styles/drawer.css';
+import './styles/views.css';
+import App from './App';
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <Board />
-  </React.StrictMode>
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
 );

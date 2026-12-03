@@ -2,19 +2,20 @@ let counter = Date.now();
 
 export function generateId(prefix = 'id') {
   counter += 1;
-  const rand = Math.random().toString(36).slice(2, 7);
-  return `${prefix}_${rand}${counter.toString(36)}`;
+  return `${prefix}_${Math.random().toString(36).slice(2, 7)}${counter.toString(36)}`;
 }
 
-export function generateTaskId(tasks) {
-  const nums = Object.keys(tasks)
-    .map(k => parseInt(k.replace(/\D/g, ''), 10))
-    .filter(n => !isNaN(n));
-  const next = nums.length ? Math.max(...nums) + 1 : 1;
-  return `task_${String(next).padStart(3, '0')}`;
+export function formatTaskNumber(number) {
+  return `ST-${String(number).padStart(3, '0')}`;
 }
 
-export function formatCardId(id) {
-  const num = id.replace(/\D/g, '');
-  return `#ST-${String(num).padStart(3, '0')}`;
+/** Revision letter from a count of saved edits: 0 → A, 1 → B … 25 → Z, 26 → AA. */
+export function revisionLetter(edits) {
+  let n = edits;
+  let s = '';
+  do {
+    s = String.fromCharCode(65 + (n % 26)) + s;
+    n = Math.floor(n / 26) - 1;
+  } while (n >= 0);
+  return s;
 }

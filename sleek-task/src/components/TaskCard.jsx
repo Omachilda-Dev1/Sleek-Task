@@ -1,147 +1,85 @@
-import React, { useState, useRef } from 'react';
+import { memo } from 'react';
 import { Draggable } from '@hello-pangea/dnd';
-import { formatDate, isOverdue } from '../utils/date';
-import { getAvatarColor } from '../utils/avatar';
-import { formatCardId } from '../utils/id';
-import { IconCalendar, IconCopy, IconMessageSquare, IconPaperclip, IconAlertCircle } from './Icons';
-import '../styles/card.css';
+import { Avatar, PriorityRamp } from './Bits';
+import { formatDate, isOverdue, describeDue } from '../utils/date';
+import { formatTaskNumber } from '../utils/id';
+import { IconStar, IconCopy, IconCheck, IconAlert, IconCalendar } from './Icons';
 
-const PRIORITY_COLOR = {
-  high:   'var(--priority-high)',
-  medium: 'var(--priority-med)',
-  low:    'var(--priority-low)',
-};
-
-export default function TaskCard({ task, index, isDone, dimmed, onOpen, onDuplicate, onTitleChange }) {
-  const [editingTitle, setEditingTitle] = useState(false);
-  const [titleDraft, setTitleDraft]     = useState(task.title);
-  const titleRef = useRef(null);
-
-  const overdue        = isOverdue(task.dueDate);
-  const formattedDate  = formatDate(task.dueDate);
-  const avatarColor    = getAvatarColor(task.assignee);
-  const priorityColor  = PRIORITY_COLOR[task.priority] || 'var(--border-strong)';
-
-  const startTitleEdit = (e) => {
-    e.stopPropagation();
-    setTitleDraft(task.title);
-    setEditingTitle(true);
-    setTimeout(() => titleRef.current?.select(), 0);
-  };
-
-  const commitTitle = () => {
-    if (titleDraft.trim()) onTitleChange(task.id, titleDraft.trim());
-    setEditingTitle(false);
-  };
+function TaskCard({ task, index, isDone, dimmed, onOpen, onStar, onDuplicate }) {
+  const overdue = !isDone && isOverdue(task.dueDate);
+  const number = formatTaskNumber(task.number);
 
   return (
     <Draggable draggableId={task.id} index={index}>
       {(provided, snapshot) => (
-        <div
+        <article
           ref={provided.innerRef}
           {...provided.draggableProps}
           {...provided.dragHandleProps}
+          aria-label={`${number}: ${task.title}`}
           className={[
-            'task-card',
-            overdue && !isDone ? 'overdue' : '',
-            isDone ? 'done' : '',
-            snapshot.isDragging ? 'dragging' : '',
-            dimmed ? 'dimmed' : '',
+            'card',
+            isDone && 'is-done',
+            overdue && 'is-overdue',
+            task.starred && 'is-starred',
+            snapshot.isDragging && 'is-dragging',
+            dimmed && 'is-dimmed',
           ].filter(Boolean).join(' ')}
-          style={{
-            '--card-priority-color': overdue && !isDone ? 'var(--overdue-border)' : priorityColor,
-            ...provided.draggableProps.style,
+          onClick={() => onOpen(task.id)}
+          onKeyDown={(e) => {
+            provided.dragHandleProps?.onKeyDown?.(e);
+            if (e.key === 'Enter' && e.target === e.currentTarget && !e.defaultPrevented) onOpen(task.id);
           }}
-          onClick={() => !editingTitle && onOpen(task)}
         >
-          {/* Top row */}
-          <div className="card-top">
-            <span className={`card-priority-badge ${task.priority}`}>
-              <span className="priority-dot" />
-              {task.priority}
-            </span>
-            <span className="card-id">{formatCardId(task.id)}</span>
+          <div className="card-body">
+            <h3 className="card-title">{task.title}</h3>
+            <div className="card-tools">
+              <button
+                type="button"
+                className={`card-tool${task.starred ? ' is-on' : ''}`}
+                aria-label={task.starred ? 'Unstar' : 'Star'}
+                aria-pressed={!!task.starred}
+                title={task.starred ? 'Unstar' : 'Star'}
+                onClick={(e) => { e.stopPropagation(); onStar(task.id); }}
+              >
+                <IconStar size={14} filled={task.starred} />
+              </button>
+              <button
+                type="button"
+                className="card-tool"
+                aria-label="Duplicate"
+                title="Duplicate"
+                onClick={(e) => { e.stopPropagation(); onDuplicate(task.id); }}
+              >
+                <IconCopy size={14} />
+              </button>
+            </div>
           </div>
 
-          {/* Title */}
-          {editingTitle ? (
-            <textarea
-              ref={titleRef}
-              className="card-title-input"
-              value={titleDraft}
-              onChange={e => setTitleDraft(e.target.value)}
-              onBlur={commitTitle}
-              onClick={e => e.stopPropagation()}
-              onKeyDown={e => {
-                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commitTitle(); }
-                if (e.key === 'Escape') setEditingTitle(false);
-              }}
-              rows={2}
-            />
-          ) : (
-            <div className="card-title" onDoubleClick={startTitleEdit}>
-              {task.title}
-            </div>
-          )}
-
-          {/* Tags */}
           {task.tags?.length > 0 && (
-            <div className="card-tags">
-              {task.tags.map(tag => (
-                <span key={tag} className="card-tag">{tag}</span>
-              ))}
-            </div>
+            <ul className="card-tags" aria-label="Tags">
+              {task.tags.map(tag => <li key={tag}>{tag}</li>)}
+            </ul>
           )}
 
-          {/* Footer */}
-          <div className="card-footer">
-            <div className="card-meta">
-              {formattedDate && (
-                <span className={`card-meta-item ${overdue && !isDone ? 'overdue' : ''}`}>
-                  {overdue && !isDone
-                    ? <IconAlertCircle size={11} />
-                    : <IconCalendar size={11} />
-                  }
-                  {formattedDate}
-                </span>
-              )}
-              {task.comments > 0 && (
-                <span className="card-meta-item">
-                  <IconMessageSquare size={11} />
-                  {task.comments}
-                </span>
-              )}
-              {task.attachments > 0 && (
-                <span className="card-meta-item">
-                  <IconPaperclip size={11} />
-                  {task.attachments}
-                </span>
-              )}
-            </div>
-
-            <div className="card-footer-right">
-              <div className="card-actions">
-                <button
-                  className="card-action-btn"
-                  title="Duplicate"
-                  onClick={e => { e.stopPropagation(); onDuplicate(task.id); }}
-                >
-                  <IconCopy size={12} />
-                </button>
-              </div>
-              {task.assignee && (
-                <div
-                  className="card-assignee"
-                  style={{ background: avatarColor }}
-                  title={task.assignee}
-                >
-                  {task.assignee}
-                </div>
-              )}
-            </div>
+          <div className="card-meta">
+            <span className="card-id">{number}</span>
+            <PriorityRamp priority={task.priority} />
+            {isDone ? (
+              <span className="card-due is-done"><IconCheck size={13} /> Done</span>
+            ) : task.dueDate ? (
+              <span className={`card-due${overdue ? ' is-alert' : ''}`} title={describeDue(task.dueDate)}>
+                {overdue ? <IconAlert size={13} /> : <IconCalendar size={13} />}
+                {formatDate(task.dueDate)}
+                {overdue && <span className="sr-only"> (overdue)</span>}
+              </span>
+            ) : null}
+            <span className="card-owner"><Avatar initials={task.assignee} /></span>
           </div>
-        </div>
+        </article>
       )}
     </Draggable>
   );
 }
+
+export default memo(TaskCard);

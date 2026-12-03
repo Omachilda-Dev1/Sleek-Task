@@ -1,11 +1,16 @@
 const STORAGE_KEY = 'sleek_task_board';
 const VERSION_KEY = 'sleek_task_version';
-const CURRENT_VERSION = '2';
+const CURRENT_VERSION = '3';
 
-// Bust stale cache from previous version
-if (localStorage.getItem(VERSION_KEY) !== CURRENT_VERSION) {
-  localStorage.removeItem(STORAGE_KEY);
-  localStorage.setItem(VERSION_KEY, CURRENT_VERSION);
+// Schema changed in v3 (activity log, numbered tasks, named column inks).
+// Older saved boards are discarded and the fresh demo board loads instead.
+try {
+  if (localStorage.getItem(VERSION_KEY) !== CURRENT_VERSION) {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.setItem(VERSION_KEY, CURRENT_VERSION);
+  }
+} catch {
+  // storage unavailable (private mode); the app still runs in memory
 }
 
 export function loadBoard() {
@@ -13,8 +18,8 @@ export function loadBoard() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const board = JSON.parse(raw);
-    // Validate shape — must have columnOrder array and columns/tasks objects
     if (!Array.isArray(board.columnOrder) || !board.columns || !board.tasks) return null;
+    if (!Array.isArray(board.activity)) board.activity = [];
     return board;
   } catch {
     return null;
@@ -29,6 +34,18 @@ export function saveBoard(board) {
   }
 }
 
-export function clearBoard() {
-  localStorage.removeItem(STORAGE_KEY);
+export function loadValue(key, fallback) {
+  try {
+    return localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function saveValue(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // ignore
+  }
 }
